@@ -15,7 +15,7 @@ var CAL = CAL || {};
 
 (function (CAL) {
 
-    CAL.VERSION = "1.2.0";
+    CAL.VERSION = "1.3.0";
     CAL.MM = 72 / 25.4; // 1mm あたりのポイント数
 
     // ------------------------------------------------------------------
@@ -240,7 +240,7 @@ var CAL = CAL || {};
             weekStart: 0,      // 0: 日曜始まり 1: 月曜始まり
             weekLabel: 0,      // CAL.WEEK_LABELS の番号
             titleStyle: 0,     // 0: 「1 JANUARY 2027」 1: 「2027年 1月」 2: 「January 2027」
-            datePos: 0,        // 0: 中央 1: 左上
+            datePos: 1,        // 0: 中央 1: 左上
             dateSize: 0,       // 日付の大きさ 0: 大 1: 中 2: 小
             memo: 0,           // マスの中のメモ罫線 0: なし 1: 点線 2: 薄い実線 3: 実線
             memoCount: 0,      // メモ罫線の本数 0: 自動 1〜6: その本数
@@ -803,26 +803,23 @@ var CAL = CAL || {};
 
                 if (namesOn && hol) {
                     var nsz;
-                    if (!memoOn) {
+                    if (!center) {
+                        // 左上配置: 日付のすぐ右に続けて置く（ベースラインを日付に揃える）
+                        var nx = numTf.left + numTf.width + dsz * 0.3;
+                        nsz = Math.min(noteMax, (cl + cellW - pad - nx) / hol.length);
+                        if (nsz >= 3.5) {
+                            addText(gn, hol, nx, ct - numDrop, nsz, ctx.styles.note, col, Justification.LEFT);
+                        }
+                    } else if (!memoOn) {
                         nsz = Math.min(noteMax, (cellW - pad * 2) / hol.length);
                         if (nsz >= 3.5) {
-                            if (center) {
-                                addText(gn, hol, cl + cellW / 2, ct - cellH + cellH * 0.12, nsz, ctx.styles.note, col, Justification.CENTER);
-                            } else {
-                                addText(gn, hol, cl + pad, ct - cellH + pad, nsz, ctx.styles.note, col, Justification.LEFT);
-                            }
+                            addText(gn, hol, cl + cellW / 2, ct - cellH + cellH * 0.12, nsz, ctx.styles.note, col, Justification.CENTER);
                         }
-                    } else if (center) {
+                    } else {
                         // 日付のすぐ下
                         nsz = Math.min(noteMax, (cellW - pad * 2) / hol.length);
                         if (nsz >= 3.5) {
                             addText(gn, hol, cl + cellW / 2, ct - numDrop - noteMax * 1.15, nsz, ctx.styles.note, col, Justification.CENTER);
-                        }
-                    } else {
-                        // 日付の右側（右寄せ）
-                        nsz = Math.min(noteMax, (cellW - pad * 3 - numTf.width) / hol.length);
-                        if (nsz >= 3.5) {
-                            addText(gn, hol, cl + cellW - pad, ct - numDrop, nsz, ctx.styles.note, col, Justification.RIGHT);
                         }
                     }
                 }
