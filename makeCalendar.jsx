@@ -15,7 +15,7 @@ var CAL = CAL || {};
 
 (function (CAL) {
 
-    CAL.VERSION = "1.1.0";
+    CAL.VERSION = "1.2.0";
     CAL.MM = 72 / 25.4; // 1mm あたりのポイント数
 
     // ------------------------------------------------------------------
@@ -242,7 +242,7 @@ var CAL = CAL || {};
             titleStyle: 0,     // 0: 「1 JANUARY 2027」 1: 「2027年 1月」 2: 「January 2027」
             datePos: 0,        // 0: 中央 1: 左上
             dateSize: 0,       // 日付の大きさ 0: 大 1: 中 2: 小
-            memo: 0,           // マスの中のメモ罫線 0: なし 1: 点線 2: 実線
+            memo: 0,           // マスの中のメモ罫線 0: なし 1: 点線 2: 薄い実線 3: 実線
             memoCount: 0,      // メモ罫線の本数 0: 自動 1〜6: その本数
             lines: 1,          // 0: 格子 1: 横線のみ 2: なし
             sixRows: false,    // 常に 6 週分の行を作る
@@ -444,7 +444,7 @@ var CAL = CAL || {};
         var dColor = addDropdown(c1, "カラーモード:", ["CMYK（印刷用）", "RGB（画面用）"], s.rgb ? 1 : 0);
         var dDatePos = addDropdown(c2, "日付の位置:", ["マスの中央", "マスの左上"], s.datePos);
         var dLines = addDropdown(c2, "罫線:", ["格子", "横線のみ", "なし"], s.lines);
-        var dMemo = addDropdown(c2, "メモ罫線:", ["なし", "点線", "実線"], s.memo);
+        var dMemo = addDropdown(c2, "メモ罫線:", ["なし", "点線", "薄い実線", "実線"], s.memo);
         var dMemoCount = addDropdown(c2, "メモの行数:", ["自動", "1", "2", "3", "4", "5", "6"], s.memoCount);
         dMemoCount.enabled = s.memo !== 0;
         dMemo.onChange = function () { dMemoCount.enabled = dMemo.selection.index !== 0; };
@@ -586,6 +586,15 @@ var CAL = CAL || {};
         } catch (e3) {
             return color;
         }
+    }
+
+    // スウォッチの色を指定の濃さ（%）にした色を返す（スウォッチを作れなかった時はそのまま）
+    function tintOf(color, percent) {
+        if (color.typename !== "SpotColor") { return color; }
+        var t = new SpotColor();
+        t.spot = color.spot;
+        t.tint = percent;
+        return t;
     }
 
     function charStyle(doc, name, font) {
@@ -753,8 +762,12 @@ var CAL = CAL || {};
             memoN = s.memoCount > 0 ? s.memoCount : Math.floor(memoH / (6.5 * CAL.MM) - 0.4); // 自動は約 6.5mm 間隔
             memoStep = memoN >= 1 ? memoH / (memoN + 0.4) : 0;
             if (memoStep < 2 * CAL.MM) { memoN = 0; }   // 狭すぎて書けないときは引かない
-            memoW = s.memo === 1 ? clamp(base * 0.012, 0.5, 0.9) : clamp(base * 0.006, 0.25, 0.4);
+            if (s.memo === 1) { memoW = clamp(base * 0.012, 0.5, 0.9); }        // 点線
+            else if (s.memo === 2) { memoW = clamp(base * 0.004, 0.25, 0.3); }  // 薄い実線
+            else { memoW = clamp(base * 0.006, 0.25, 0.4); }                    // 実線
         }
+        // 薄い実線はメモ罫線スウォッチの 50% の濃さにする（スウォッチを変えれば一緒に変わる）
+        var memoColor = s.memo === 2 ? tintOf(ctx.colors.memo, 50) : ctx.colors.memo;
         var gm = memoN ? subGroup(grp, "メモ罫線") : null;
         var gd = subGroup(grp, "日付");
         var gn = namesOn ? subGroup(grp, "祝日名") : null;
@@ -770,7 +783,7 @@ var CAL = CAL || {};
                 if (gm && cell.inMonth) {
                     for (var k = 1; k <= memoN; k++) {
                         var ly = ct - memoTop - memoStep * k;
-                        var ml = addLine(gm, cl + pad, ly, cl + cellW - pad, ly, memoW, ctx.colors.memo);
+                        var ml = addLine(gm, cl + pad, ly, cl + cellW - pad, ly, memoW, memoColor);
                         if (s.memo === 1) {
                             ml.strokeCap = StrokeCap.ROUNDENDCAP;
                             ml.strokeDashes = [0, memoW * 3.5]; // 長さ 0 の線 + 丸い端 = 点
