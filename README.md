@@ -32,9 +32,10 @@ Adobe Illustrator でカレンダーを自動で作るスクリプト（`makeCal
 ### メニューに常に出す
 
 スクリプトを Illustrator のスクリプト用フォルダにコピーして、Illustrator を再起動します。
+このリポジトリのフォルダで次を実行します（フォルダは管理者権限が必要なので、パスワードを聞かれます）。
 
 ```bash
-cp /Users/mamoru/makeCalendar/makeCalendar.jsx "/Applications/Adobe Illustrator 2027/Presets.localized/ja_JP/スクリプト/"
+sudo cp makeCalendar.jsx "/Applications/Adobe Illustrator 2027/Presets.localized/ja_JP/スクリプト/"
 ```
 
 再起動後、**ファイル → スクリプト → makeCalendar** で実行できます。
