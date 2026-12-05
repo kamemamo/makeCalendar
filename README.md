@@ -3,6 +3,8 @@
 Adobe Illustrator でカレンダーを自動で作るスクリプト（`makeCalendar.jsx`）です。
 ダイアログで年・月・用紙・デザインを選ぶと、新しいドキュメントにカレンダーを描きます。
 
+**詳しい使い方は [使い方マニュアル](docs/MANUAL.md) を見てください。**
+
 | 月めくり（A4 縦） | 月めくり・点線メモ | 月めくり（A4 横・薄い実線メモ） | 年間（A4 縦） | 年間（A4 横） |
 |---|---|---|---|---|
 | ![](samples/monthly_A4.png) | ![](samples/monthly_A4_memo.png) | ![](samples/monthly_A4yoko_memo_light.png) | ![](samples/yearly_A4.png) | ![](samples/yearly_A4yoko.png) |
