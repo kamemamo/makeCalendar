@@ -197,7 +197,7 @@ sudo cp makeCalendar.jsx "/Applications/Adobe Illustrator 2027/Presets.localized
 |---|---|
 | 用紙 | A4 横 |
 | 日付の位置／大きさ | マスの左上／小 |
-| メモ罫線／行数 | 薄い実線／5（画像の例。間隔は約 3mm と細かいので、書き込むなら 2〜3 がおすすめ） |
+| メモ罫線／行数 | 薄い実線／3（行の間隔は約 4.7mm。5 週の月は約 5.6mm） |
 
 ### 年間カレンダー（1 枚）
 
